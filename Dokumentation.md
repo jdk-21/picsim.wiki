@@ -14,40 +14,58 @@ Da ein Simulator das Verhalten eines Systems nur vereinfacht darstellt, kann ein
 ## Realisierung
 
 ### Konzept
-
-### Gliederung
+Der Simulator soll dem realen PIC sehr ähnlich. Deswegen werden Daten möglichst in Bit Schreibweise geschrieben sein. Da Dart allerdings keine Bits bzw. Bytes als Datentypen kennt, werden alle Daten intern als Strings gespeichert. Weil Strings auch in Dart einfache Char-Arrays sind, können Bit-Befehle wie `bcf` oder `bsf` sehr einfach implementiert werden. Der Simulator arbeitet auch wie der PIC nur mit den Instructions. Außerdem wird der ProgramCounter (PC) im Simulator mit einem Integer-Wert dargestellt. Dadurch sind Zugriffe auf das Array des Programmcodes einfacher realisierbar. Wie beim realen Vorbild setzt sich dieser aus PCL und PCLATH zusammen. \
+Der Simulator besteht aus zwei Anzeigen: einer Startseite bei der ein Programm ausgewählt und geladen werden kann und einer weiteren Seite, die den eigentlichen Simulator ausmacht. Die Logik des Simulators ist weitesgehend getrennt von der Benutzeroberfläche. Dadurch ließe sich der Simulator mit geringem Aufwand in einer Kommandozeile oder mit einer anderen Benutzeroberfläche laufen lassen.
 
 ### Struktur
-Nachdem ddie LST Datei ausgewählt und in den PICSim geladen wurde, zeigt die GUI durch einen Highlighter den nächsten Befehl an der abgearbeitet wird. Im Hintergrund wurden bis dahin, wie im Ablaufdiagramm zu sehen, die Instructions in das Programm-Array geladen, die Variablen initalisiert und das Programm wartet auf die User Eingabe.
-Sobald der User den Start-Button klickt startet das Programm mit dem ersten Befehl, analysiert die Instruction, arbeitet diesen Befehl ab, der Programm Counter wird angepasst, der Highlighter springt zum entsprechenden Befehl und der nächste Befehl wird ausgeführt. Sollte jedoch der Stop Button geklickt worden sein wartet das Programm bis zum nächsten Start, bevor der nächste Befehl ausgeführt wird. Beim Step wartet das Programm vor jedem Befehl auf die nächste Eingabe.
+Nachdem die LST Datei ausgewählt und in den PicSim geladen wurde, zeigt die GUI durch einen Highlighter den nächsten Befehl an der abgearbeitet wird. Im Hintergrund wurden bis dahin, wie im Ablaufdiagramm zu sehen ist, die Instructions in das Programm-Array geladen, die Variablen initalisiert und das Programm wartet auf die Nutzereingabe.
+Sobald der Nutzer den Start-Button klickt startet das Programm mit dem ersten Befehl, analysiert die Instruction, arbeitet diesen Befehl ab, der Programm Counter wird angepasst, der Highlighter springt zum entsprechenden Befehl und der nächste Befehl wird ausgeführt. Sollte jedoch der Stop Button geklickt worden sein wartet das Programm bis zum nächsten Start, bevor der nächste Befehl ausgeführt wird. Beim Step wartet das Programm vor jedem Befehl auf die nächste Eingabe.
 
-![GUI](./GUI.jpg)
+| ![GUI](./GUI.jpg) |
+|:-----------------:|
+|       *GUI*       |
 
 
-![Ablaufdiagramm](./Ablaufdiagramm.jpg)
+| ![Ablaufdiagramm](./Ablaufdiagramm.jpg) |
+|:---------------------------------------:|
+|            *Ablaufdiagramm*             |
 
-Um einen PIC zu simulieren müssen dessen Komponenten Softwere mäßig nachgebildet werden. Hierfür wird der Hauptspeicher mit seinen Regisstern als String Array abgespeichert. In jeder "Speicherzelle" steht ein String mit 8-Zeichen. Initialisiert werden diese Speicherzellen mit 8x0. Alle Speicherzellen können angeklickt und manuell als Hex oder Binär beschrieben werden. Der Wert wird immer als Hex angezeigt. Intern wird jedoch ein 8-Zeichen String verwendet.
+Um einen PIC zu simulieren müssen dessen Komponenten softwaremäßig nachgebildet werden. Hierfür wird der Hauptspeicher mit seinen Regisstern als String Array abgespeichert. In jeder "Speicherzelle" steht ein String mit 8-Zeichen. Initialisiert werden diese Speicherzellen mit acht Nullen. Alle Speicherzellen können angeklickt und manuell in Hex- oder Binär-Schreibweise gesetzt werden. Der Wert wird zur einfacheren Lesbarkeit immer als Hex angezeigt. Intern wird jedoch ein 8-Zeichen String verwendet.
 
-![GUI-Top_Speicher](./GUI-Top_Speicher.jpg)
+| ![GUI-Top_Speicher](./GUI-Top_Speicher.jpg) |
+|:-------------------------------------------:|
+|               *RAM-Speicher*                |
 
-Das Programm wird aus der LST Datei ausgelesen. Dabei wird die Instruction extrahiert und als Program-Array abgespeichert. Auf diese Speicherstellen zeigt der Programmcounter (PCL). Dieser wird als Int-Wert realisiert welcher auf den auszuführenden Befehl zeigt. Nach jedem duchgeführten Befehl wird dieser hochgezählt. Sprungbefehle geben den absuluten Wert an an den gesprungen werden soll. Der Stack wurde wie das Programm als Array mit dazugehörigem Stack-Pointer realisiert. Dies ermöglicht, dass bei einem Überlauf über den Inhalt von 8 wieder das erste Element überschriben werden kann. Der Stack ist mit Null initalisiert und wird bei jedem CALL weiter gefüllt und bei jedem RETURN wieder geleert. Der Stack wird in der GUI als Hex-Zahl angegeben, wie in der folgenden Abbildung zu sehen, intern jedoch als 8 Zeichen String gespeichert.
+Das Programm wird aus der LST-Datei ausgelesen. Dabei wird die Instruction extrahiert und als Program-Array abgespeichert. Auf diese Speicherstellen zeigt der Programmcounter (PC). Dieser wird als Int-Wert realisiert welcher auf den auszuführenden Befehl zeigt. Nach jedem duchgeführten Befehl wird dieser hochgezählt. Sprungbefehle geben den absuluten Wert an an den gesprungen werden soll. Der Stack wurde wie das Programm als Array mit dazugehörigem Stack-Pointer realisiert. Dies ermöglicht, dass bei einem Überlauf über den Inhalt von 8 wieder das erste Element überschrieben werden kann. Der Stack ist mit `null` initalisiert und wird bei jedem `CALL` weiter gefüllt und bei jedem `RETURN` wieder geleert. Der Stack wird in der GUI als Hex-Zahl angegeben, wie in der folgenden Abbildung zu sehen ist, intern werden die Zahlen jedoch als acht Zeichen langer String gespeichert.
 
-![GUI-Top_Stack](./GUI-Top_Stack.jpg)
+| ![GUI-Top_Stack](./GUI-Top_Stack.jpg) |
+|:-------------------------------------:|
+|                *Stack*                |
 
-Um die Runtime zu ermitteln wird unsere globale Runtime Variable (Int) bei jedem Befehl um die jeweilige Anzahl Cyles hochgezählt. Je nach eingestellter Quarzfrequenz wird die absolute Zeit ermittelt und in der GUI ausgegeben. Das FRS-Register, das W-Register, der PCL ds PCLatch und das Status-Register werden auch in der GUI ausgegeben. Alle sowohl als 8-Zeichen-String als auch zur einfachen Lesbarkeit als Hex-Zahl. Die Anzeige ist in der folgenden Abbildung farblich Markiert. Das wReg ist nicht Teil des Storage sondern wird als eigene String Variable realisiert. Der PCL wird wie oben beschriben als Int verwendet, für die Ausgabe in der GUI wird er in einen, auf 8 Stellen normalisierten, Binären-Sting und eine Hex-Zahl umgewandelt. FSR ist Teil des Storage und seht dort an Stelle 4. Es wird als speicher für die indirekte Adressierung verwendet Das PCLatch ist ebenso Teil des Storage, es steht an Stelle 10. Verwendet wird es um die Programm-Page umzuschalten. Alle Register können manuell, durch anklicken, als Hex oder Binär beschriben werden.
+Um die Runtime zu ermitteln wird unsere globale Runtime Variable (int) bei jedem Befehl um die jeweilige Anzahl Cyles hochgezählt die eine Instruction benötigt. Je nach eingestellter Quarzfrequenz wird die absolute Zeit ermittelt und in der GUI angezeigt. Das FSR-Register, das W-Register, der `PCL`, das `PCLATH` und das Status-Register werden auch in der GUI ausgegeben. Alle sowohl als 8-Zeichen-String als auch zur einfacheren Lesbarkeit als Hex-Zahl. Die Anzeige ist in der folgenden Abbildung farblich markiert. Das wReg (W-Register) ist nicht Teil des Storages sondern wird als eigene String-Variable realisiert. Der PCL besteht aus den unteren acht Bits des ProgramCounters. Für die GUI wird dazu der Integer-Wert in einen String mit Binärzahlen konvertiert. Danach wird der String auf acht Stellen normalisiert und schließlich angezeigt. Das `FSR` ist Teil des Storage und steht dort an Stelle vier. Es wird als Speicher für die indirekte Adressierung verwendet Das `PCLATH` ist ebenso Teil des Storage, es steht an Stelle zehn. Verwendet wird es um die Programm-Page umzuschalten. Alle Register können manuell, durch anklicken, mit einer Hex- oder Binär-Zahl gesetzt werden.
 
-Ebenso ist in der Abbildung Einstellbare Quarzfrequenz, die Runtime sowie der Button Runtime Reset zu sehen. Die Runtime wird intern als Int-Variable bei jedem Befehl hochgezählt. Pro Cycle den ein Befehl benötigt um 1. Diese Cycle Anzahl wird dann mithilfe der Quarzfrequenz in die tatsächliche Runtime umgerechnet und ausgegeben. Der Button Reset Runtime setzt den Wert wieder auf 0. 
+Ebenso ist in der Abbildung die einstellbare Quarzfrequenz, die Runtime sowie der Button `Runtime Reset` zu sehen. Die Runtime wird intern als Int-Variable bei jedem Befehl hochgezählt. Die Variable wird pro Cycle um eins inkrementiert. Die Cycle-Anzahl wird dann mithilfe der Quarzfrequenz in die tatsächliche Laufzeit umgerechnet und ausgegeben. Der Button `Reset Runtime` setzt den Wert wieder zurück auf null. 
 
-![GUI-Top_wReg+Runtime](./GUI-Top_wReg+Runtime.jpg)
+| ![GUI-Top_wReg+Runtime](./GUI-Top_wReg+Runtime.jpg) |
+|:---------------------------------------------------:|
+|          *W-Register und Laufzeitmessung*           |
 
-Das Tris A & B Register stellt die In/Out-Schnittsstellen dar. Dieses Register ist Teil des Storage an Stelle 5. Hier werden die PINs auf Input oder Output gesetzt. Die Werte können auch manuell eingestelt werden. 
+Das Tris-Register (RA-RE) stellt die In/Out-Schnittsstellen dar. Dieses Register ist Teil des Storages an Stelle fünf. Hier werden die Pins auf Input oder Output gesetzt. Die Werte können auch manuell durch klicken auf das entsprechende Bit eingestelt werden. 
 
-![GUI-Top_Tris](GUI-Top_Tris.jpg)
+| ![GUI-Top_Tris](GUI-Top_Tris.jpg) |
+|:---------------------------------:|
+|          *Tris-Register*          |
 
 
 ### Klassendiagramm:
 
-![class-diagram](./class-diagram.png)
+| ![class-diagram](./class-diagram.png) |
+|:-------------------------------------:|
+|           *Klassendiagramm*           |
+
+Wie in diesem Diagramm zu erkennen ist, werden bei diesem Simulator Logik und UI strikt getrennt. Die Datei `main.dart` beinhaltet die Homepage auf der eine Datei für den Simulator ausgewählt werden kann. Die Klassen dieser Datei erben alle vom Framework von Flutter, welches die UI rendert. Dasselbe gilt auch für die UI welche in der `simscreen.dart`-Datei deklariert wird.
+Die Logik erstreckt sich über zwei Klassen: den `InstructionCycler` und den `InstructionRecognizer`. Im `InstructionRecognizer` werden alle Befehle definiert, die der Simulator simulieren kann. Von außen aufgerufen wird nur die `recognize()`-Funktion. Diese nimmt eine Instruction und den aktuellen ProgramCounter entgegen und liefert nachdem der Befehl ausgeführt wurde den neuen ProgrammCounter zurück. \
+Der `InstructionCycler` arbeitet etwas abstrahierter und besitzt die Funktionen `start()`, `stop()` und `step()`, welche von der Benutzeroberfläche aufgerufen werden. Damit wird der Programmablauf gesteuert. Außerdem wird in dieser Klasse auch auf Interrupts (`interrupt()`) geprüft. Auch der Timer0 (`timer0()`) wird hier inkrementiert.
 
 ### Dart als Programmiersprache für den Simulator
 Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden wir uns relativ schnell für die Sprache Dart. Dart bietet eine sehr einfache Syntax, die vergleichbar mit Typescript und Kotlin ist. Ein weiterer Grund der für Dart spricht ist das UI-Framework Flutter. Mit Flutter lassen sich sehr einfach ansprechende User Interfaces entwickeln. Da Flutter und Dart außerdem auf vielen verschiedenen Geräten laufen können, lag es nahe auch die Crossplatform-Möglichkeiten zu nutzen.
@@ -61,10 +79,19 @@ Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden 
 ### Funktion des TRIS-Registers
 
 ## Zusammenfassung
-(Wie weit konnten die Funktionen des Bausteins per Software nachgebildet werden?)
+Der Simulator beherrscht die meisten Befehle und Funktionen die ein echter PIC beherrscht. Und die dazugehörige Benutzeroberfläche ermöglicht eine einfache Bedienung für das Debugging und das Ausführen von Programmen. Natürlich fehlen noch einige Funktionen, wie z.B. der Watchdog, die restlichen Funktionen des TRIS-Registers und die restlichen Interrupts. Diese könnten mit geringem Aufwand jeweils hinzugefügt werden. Beispielsweise existiert schon das Grundgerüst für Interrupts, da der Timer0-Interrupt schon implementiert ist. So ist das auch mit dem Watchdog und dem Prescaler. Die Prescaler-Funktion hierfür existiert bereits und kann dafür wiederverwendet werden. 
 
 ### Fazit
+Die Entwicklung des Simulators hat u.A. zum Verständnis des PICs beigetragen. Dieses tiefergehende Verständnis hätte auch in einer Klausur weiterhelfen können. \
+Die Designentscheidung Dart und Flutter zu verwenden war richtig. So konnten die Kenntnisse mit der Programmiersprache und dem UI-Framework stark vergrößert werden. Dies kann in folgenden Projekten weiterhelfen. Durch Flutter war es auch möglich direkt von Beginn an eine funktionierende Benutzeroberfläche zu entwickeln. So fiel das Debugging der implementierten Funktionen einfacher aus als Anfangs erwartet, weil Fehler nicht immer über die Ausgabe einer Konsole gesucht werden mussten.
 
 ## Literatur
+- Quellcode: [Github](https://github.com/jdk-21/picsim)
+- Dokumentation: [Wiki](https://github.com/jdk-21/picsim/wiki)
+- Letzter Release: [Release v0.1.1](https://github.com/jdk-21/picsim/releases)
+- Flutter: [flutter.dev](https://flutter.dev)
+- Dart: [dart.dev](https://dart.dev/)
+- Dokumentation PIC16F8x: siehe Moodle oder [hier](http://ww1.microchip.com/downloads/en/DeviceDoc/30430c.pdf)
+
 [^SimulationWiki]: "Simulation" https://de.wikipedia.org/wiki/Simulation 27.04.2021
 [^SimulationGründe]: "Simulationen" https://javainformatikblog.wordpress.com/simulationen/ 27.04.2021

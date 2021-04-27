@@ -18,6 +18,7 @@ Da ein Simulator das Verhalten eines Systems nur vereinfacht darstellt, kann ein
 ### Gliederung
 
 ### Struktur
+![](04-Publish/picsim.wiki/Ablaufdiagramm.jpg)
 (Ablaufdiagramme, Variablen ...)
 
 Klassendiagramm:

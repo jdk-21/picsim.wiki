@@ -18,11 +18,11 @@ Da ein Simulator das Verhalten eines Systems nur vereinfacht darstellt, kann ein
 ### Gliederung
 
 ### Struktur
-![](04-Publish/picsim.wiki/Ablaufdiagramm.jpg)
+![Ablaufdiagramm](./Ablaufdiagramm.jpg)
 (Ablaufdiagramme, Variablen ...)
 
 Klassendiagramm:
-![](04-Publish/picsim.wiki/class-diagram.png)
+![class-diagram](./class-diagram.png)
 
 ### Dart als Programmiersprache
 

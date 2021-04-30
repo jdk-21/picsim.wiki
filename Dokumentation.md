@@ -4,7 +4,7 @@ In dieser Dokumentation werden zunächst [Hinweise zur Verwendung des Simulators
 ## Hinweise zur Verwendung des Simulators
 - Der Simulator unterstützt nur LST-Dateien in UTF-8 Format.
 - LST-Dateien müssen richtig formatiert sein. Der Simulator setzt dies voraus.
-- Offiziell läuft der PicSim sowohl auf Windows als auch Android. Die Apk- und Exe-Datei befinden sich im Release-Tab des Repositories. Tatsächlich ließe sich der Simulator auch auf macOS, Linux und iOS kompilieren lassen. Mit diesem Hintegedanken wurde der Simulator entwickelt. Dies wurde aber bisher noch nicht getestet.
+- Offiziell läuft der PicSim sowohl auf Windows als auch Android. Die Apk- und Exe-Datei befinden sich im Release-Tab des Repositories. Tatsächlich ließe sich der Simulator auch für macOS, Linux und iOS kompilieren lassen. Mit diesem Hintergedanken wurde der Simulator entwickelt. Dies wurde aber bisher noch nicht getestet.
 
 ## Allgemein
 
@@ -84,8 +84,53 @@ Die Flags zum Steuern des PICs werden in drei Registern gespeichert, dem Status-
 Die Funktionen der einzelnen Flags sind [hier](http://ww1.microchip.com/downloads/en/DeviceDoc/30430c.pdf) nachlesbar (ab S 15).
 
 | ![GUI-Top_Flags](./GUI-Top_Flags.jpg) |
-|:-------------------------------------------:|
-|               *Flags*                 |
+|:-------------------------------------:|
+|                *Flags*                |
+
+### Timer0
+Der Timer0, das spezielle Zählregister des PICs, ist auch im PicSim integriert. Anders als die normale Laufzeitzählung kann dieses Register nicht einfach pro Cycle inkrementiert werden. Damit der Timer zuverlässig funktioniert, wird eine Routine bei jedem Befehl ausgeführt. Die Routine lässt sich in drei Teile unterteilen: die Berechnung des Prescalers, das Inkremtieren des Timers und das Überprüfen auf ein Overflow. \
+Die Funktion für das berechnen des Prescalers des Timers ist trivial. Die Bits PS2, PS1 und PS0 werden in einen Integer-Wert konvertiert und um eins inkrementiert. Dies geschieht in Zeile drei des Listings. Danach wird die Zahl zwei mit sich selbst `psa`-Mal multipliziert. Zum Schluss wird noch überprüft, ob sich der Prescaler überhaupt verändert. Dies wird über eine Variable gelöst, die den alten Prescaler-Wert zwischenspeichert. \
+Um den Prescaler für den Watchdog zu berechnen, dürfte zum anfänglichen `psa`-Wert nicht die eins hinzuaddiert werden. Ansonsten ist die Berechnung identisch.
+
+```Dart
+int calculatePSA() {
+    if (storage.value[129][4] == "1") return 1;
+    num psa = int.parse(storage.value[129].substring(5), radix: 2) + 1;
+    psa = pow(2, psa);
+    if (oldPSA != psa) {
+      oldPSA = psa.toInt();
+      psaCounter = 1;
+    }
+    return psa.toInt();
+  }
+
+void timer0() {
+  int timerValue = int.parse(storage.value[1], radix: 2);
+  int i = 0;
+  if (storage.value[129][2] == "0") {
+    var psa = calculatePSA();
+    if (psa <= psaCounter) {
+      storage.value[1] = recognizer.normalize(8, timerValue + (psaCounter ~/ psa));
+      psaCounter = psaCounter - (psa - 1);
+    } else {
+      psaCounter++;
+    }
+    print(psaCounter);
+    // check for timer0 overflow
+    if (storage.value[1] == "00000000") {
+      if (storage.value[3][recognizer.statustoBit("RP0")] == "0") {
+        i = 11;
+      } else {
+        i = 139;
+      }
+      storage.value[i] = storage.value[i].substring(0, 2) + "1" + storage.value[i].substring(3);
+     }
+   }
+}
+```
+
+Immer wenn der Prescaler-Wert kleiner oder gleich dem `psaCounter` wird, kann das Timer0-Register um eins erhöht werden. Danach wird der `psaCounter` zurückgesetzt. Allerdings nicht auf den Wert eins, sondern auf die Differenz von `psaCounter` und `psa-1`. Dadurch werden Befehle mit zwei Cycles berücksichtigt. \
+Zuletzt wird noch auf ein Timer0-Überlauf geprüft. Wird einer erkannt, wird das entsprechende Bit (T0IE) im Interrupt-Register gesetzt.
 
 ### Interrupts
 Bisher wurde nur das Timer-Interrupt in den Simulator implementiert. Die Basis ist aber für alle fehlenden Interrupts gegeben. Bei jedem Befehl den der Simulator ausführt wird immer auch überprüft, ob ein Intterupt im Interrupt-Register ausgelöst wurde. Falls dieser Fall eintritt, springt der Simulator an die vordefinierte Stelle (Stelle: 4) im Programmcode. Von dort aus wird dann die ISR ausgeführt. 

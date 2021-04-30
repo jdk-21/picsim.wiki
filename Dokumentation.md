@@ -86,11 +86,11 @@ Wie in der Abbildung zu sehen besitzt unsere Funktion/Befehl SUBLW zwei Inputs. 
 Die Befehle der Klasse WF sind vom Aufbau alle ähnlich aufgebaut, Beispielhaft wird in der Abbildung der SUBWF-Befehl gezeigt. Zuerst wird aus der Instruction die Adresse gefiltert. Dies wird von der Funktion `catchAdress` übernommen. Wird die Bank 1 verwende, also das RP0-Flag steht auf 1, wird zu der aus der Instruction extrahierten Adresse ein Wert non 128 Addiert. Ist die Adresse 0 wird die indirekte Addresierung verwendet. Das bedeutet, dass die Adresse dem Inhalt des FSR-Registers entspricht. Nach der Adresse wird das aktuelle wRegister als oldW Zwischengespeichert. Um keinen Code doppelt schreiben zu müssen wird die die Funktion SUBLW verwendet. Dieser Funktion wird der Index und angepasste Instruction übergeben. In der Instruction für SUBLW wird dem Literal (Letzten 8 Stellen des Strings)der Wert des Inhalts der Speicherstelle Storage\[Address\] zugewiesen.
 Das Ergebnis von SUBLW steht num im wReg. In der Funktion WF wird nun das d-Bit aus der Instruction analysiert. Ist es 1 müsste das ERgebnis im Storage stehen, es wird als dem Storage\[Address] der Wert des wReg zugewiesen und das wReg wird mit dem Zwischengespeicherten oldW überschrieben. Ist das Ergebnis 0 steht das Ergebnis ja schon richtigerweise im wReg.
 
+![Ablauf_CALL](PicSim-CALL.jpg)
 
-
-- CALL / RETURN
-- BSF
-
+Bei Sprungbefehlen, wie hier Beispielhaft der Call Befehl, wird as Return Wert eine Index zurück gegeben. Dieser Index setzt sich aus dem 3 und 4 Bit des PCLath und der Adresse aus der intruction zusammen. Zusätzlich muss noch der aktuelle Index+1 auf dem Stack gespeichert werden und der StackPointer inkrementiert werden. Falls der StackPointer > 7 beginnt er wieder bei 0, da der Stack nur 8 Speicherstellen besitzt.
+Der Return Befehl funktioniert genau umgekehrt. Die Außnahme bildet der Goto-Befehl, hier wird kein Wert auf den Stack gelegt.
+Die Befehle der Art des Btfss sind eine Unterart der Sprungbefehle. Hier wird der nächste Befehl übersprungen wenn eine Bit gesetzt oder nicht gesetz wurde. Btfss z.B. prüft ob ein Bit (Instruction Stellen 4 bis 6) eines registers (catchAddress) einer 1 entspricht. Bei ja wird der nächste Befehl übersprungen (Index+2) sonst wird der nächste Befehl ausgeführt (Index++).
 
 ### Realisierung der Flags
 

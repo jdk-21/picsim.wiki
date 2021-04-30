@@ -56,7 +56,7 @@ Ebenso ist in der Abbildung die einstellbare Quarzfrequenz, die Runtime sowie de
 |:---------------------------------------------------:|
 |          *W-Register und Laufzeitmessung*           |
 
-Das Tris-Register (RA-RE) stellt die In/Out-Schnittsstellen dar. Dieses Register ist Teil des Storages an Stelle fünf. Hier werden die Pins auf Input oder Output gesetzt. Die Werte können auch manuell durch klicken auf das entsprechende Bit eingestelt werden. 
+Das Tris-Register (RA-RE) stellt die In/Out-Schnittsstellen dar. Dieses Register ist Teil des Storages an Stelle fünf und sechs. Hier werden die Pins auf Input oder Output gesetzt. Die Werte können auch manuell durch klicken auf das entsprechende Bit eingestelt werden. 
 
 | ![GUI-Top_Tris](GUI-Top_Tris.jpg) |
 |:---------------------------------:|
@@ -78,7 +78,14 @@ Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden 
 
 ### Einige Beispiele
 
-### Realisierung der Flags und wie sie funktionieren
+### Realisierung der Flags
+
+Die Flags zum Steuern des PICs werden in drei Registern gespeichert, dem Status-Register an Stelle drei im Storage, dem Option-Register an Stelle 128 und dem Intcom-Register an Stelle 11. Somit sind die Flags wie jedes Register ein String mit 8-Zeichen, wobei jedes einzelne Flag einer Stelle des Strings entspricht. In der GUI werden diese wie unten zu sehen aufgelistet. Dabei kann jeder Wert einzeln durch klicken invertiert werden. 
+Die Funktionen der einzelnen Flags sind [hier](http://ww1.microchip.com/downloads/en/DeviceDoc/30430c.pdf) nachlesbar (ab S 15).
+
+| ![GUI-Top_Flags](./GUI-Top_Flags.jpg) |
+|:-------------------------------------------:|
+|               *Flags*                 |
 
 ### Interrupts
 Bisher wurde nur das Timer-Interrupt in den Simulator implementiert. Die Basis ist aber für alle fehlenden Interrupts gegeben. Bei jedem Befehl den der Simulator ausführt wird immer auch überprüft, ob ein Intterupt im Interrupt-Register ausgelöst wurde. Falls dieser Fall eintritt, springt der Simulator an die vordefinierte Stelle (Stelle: 4) im Programmcode. Von dort aus wird dann die ISR ausgeführt. 

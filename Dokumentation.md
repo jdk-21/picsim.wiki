@@ -77,16 +77,22 @@ Der `InstructionCycler` arbeitet etwas abstrahierter und besitzt die Funktionen 
 Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden wir uns relativ schnell für die Sprache Dart. Dart bietet eine sehr einfache Syntax, die vergleichbar mit Typescript und Kotlin ist. Ein weiterer Grund der für Dart spricht ist das UI-Framework Flutter. Mit Flutter lassen sich sehr einfach ansprechende User Interfaces entwickeln. Da Flutter und Dart außerdem auf vielen verschiedenen Geräten laufen können, lag es nahe auch die Crossplatform-Möglichkeiten zu nutzen.
 
 ### Einige Beispiele
-![Ablauf_SUBLW](./PicSim-SUBLW.jpg)
+|![Ablauf_SUBLW](./PicSim-SUBLW.jpg)|
+|:-------------------------------------:|
+|                *SUBLW*                |
 
 Wie in der Abbildung zu sehen ist, besitzt unsere Funktion/Befehl SUBLW zwei Inputs. Einmal der Index welcher nur für das `return` benötigt wird und die Instruction. Diese setzt sich aus dem Befehlcode und einem Bin-Literal zusammen. Dieses Literal wird Zahl1 genannt. Die Zahl2 wird aus dem W-Register geholt und umgewandelt in ein 2er-Komplement mit vier und eins mit acht Stellen. Durch die Addition des Komplements8 mit der Zahl1 erhalten wir unser Ergebnis. Dasselbe passiert auch mit der auf vier Stellen normalisierten Zahl1 und dem Komplement4. Nun werden die nötigen Flags gessetzt. Dazu wird für das Z-Bit das Ergebnis auf 0 geprüft, für das C-Bit der String des Ergebnisses in binär auf eine Länge von größer acht getestet und für das DC-Bit geprüft, ob die Länge des binär Strings des Ergebnis4 länger als 4 ist. Anschließend wird das Ergebnis auf acht Stellen normalisiert, im wReg gespeichert und der Index inkrementiert zurückgegeben.
 
-![Ablauf_SUBWF](./PicSim-SUBWF.jpg)
+|![Ablauf_SUBWF](./PicSim-SUBWF.jpg)|
+|:-------------------------------------:|
+|                *SUBWF*                |
 
 Die Befehle vom Typ "WF" sind alle ähnlich aufgebaut. Beispielhaft wird in der Abbildung der SUBWF-Befehl gezeigt. Zuerst wird aus der Instruction die Adresse gefiltert. Dies wird von der Funktion `catchAdress` übernommen. Wird die Bank 1 verwendet, also wenn das RP0-Flag auf 1 steht, wird zu der aus der Instruction extrahierten Adresse ein Wert von 128 addiert. Ist die Adresse 0 wird die indirekte Addresierung verwendet. Das bedeutet, dass die Adresse dem Inhalt des FSR-Registers entspricht. Nach der Adresse wird das aktuelle W-Register als `oldW` zwischengespeichert. Um keinen Code doppelt schreiben zu müssen, wird die Funktion SUBLW verwendet. Dieser Funktion wird der Index und die angepasste Instruction übergeben. In der Instruction für SUBLW wird dem Literal (Letzten 8 Stellen des Strings)der Wert des Inhalts der Speicherstelle `storage.value[adress]` zugewiesen.
 Das Ergebnis von SUBLW steht num im `wReg`. In der Funktion `wf()` wird nun das d-Bit aus der Instruction analysiert. Ist es 1 müsste das Ergebnis im Storage stehen, es wird als dem `storage.value[adress]` der Wert des `wReg` zugewiesen und das `wReg` wird mit dem zwischengespeicherten `oldW` überschrieben. Ist das Ergebnis 0 steht das Ergebnis schon im `wReg`, ansonsten wird es ersetzt.
 
-![Ablauf_CALL](PicSim-CALL.jpg)
+| ![Ablauf_CALL](PicSim-CALL.jpg)       |
+|:-------------------------------------:|
+|                *CALL*                 |
 
 Bei Sprungbefehlen, wie hier Beispielhaft der Call Befehl, wird as Return Wert eine Index zurück gegeben. Dieser Index setzt sich aus dem 3 und 4 Bit des PCLath und der Adresse aus der intruction zusammen. Zusätzlich muss noch der aktuelle Index+1 auf dem Stack gespeichert werden und der StackPointer inkrementiert werden. Falls der StackPointer > 7 beginnt er wieder bei 0, da der Stack nur 8 Speicherstellen besitzt.
 Der Return Befehl funktioniert genau umgekehrt. Die Außnahme bildet der Goto-Befehl, hier wird kein Wert auf den Stack gelegt.

@@ -10,8 +10,8 @@ In dieser Dokumentation werden zunächst [Hinweise zur Verwendung des Simulators
 
 ### Grundsätzliches zu einem Simulator
 Ein Simulator versucht die Realität nachzubilden. Da die Realität allerdings sehr komplex ist, muss diese abstrahiert werden. Dazu werden Modelle gesucht, welche bestimmte Spezifikationen besitzen, die wichtig für den Anwendungszweck der Simulation sind. Für den PIC-Simulator ist das Ziel schon vorgegeben. Es soll ein PIC simuliert werden. \
-Simulationen können unterteilt werden in Simulationen mit oder ohne der Verwendung von Informationstechnik. Eine Simulationen ohne Informationstechnik ist z.B. der Auto-Crashtest, bei welchem ein Verkehrsunfall simuliert wird.[^SimulationWiki] Weil keine Menschen dabei gefährdet werden sollen, werden dafür Crashtest-Dummys verwendet. Da die Realität bei einem Crashtest sehr vereinfacht wird, ist es leichter möglich verschiedene Autos beim Crash zu vergleichen. Simulationen mit Informationstechnologien sind besser bekannt als Computersimulationen. Dazu zählen z.B. Fahrsimulatoren, Flugsimulatoren usw.
-Es gibt verschiedene Gründe eine Simulationen zu entwickeln. Oft wären Test am realen System zu teuer oder ethisch nicht vertretbar. Es kann aber auch sein, dass das reale System noch gar nicht existiert (z.B. Strömungsmodelle bei einem neuen Flugzeug) oder zu komplex oder noch zu unverstanden ist (z.B. Urknall) um es an einem realen System zu testen.[^SimulationGründe]
+Simulationen können unterteilt werden in Simulationen mit oder ohne der Verwendung von Informationstechnik. Eine Simulationen ohne Informationstechnik ist z.B. der Auto-Crashtest, bei welchem ein Verkehrsunfall simuliert wird. Weil keine Menschen dabei gefährdet werden sollen, werden dafür Crashtest-Dummys verwendet. Da die Realität bei einem Crashtest sehr vereinfacht wird, ist es leichter möglich verschiedene Autos beim Crash zu vergleichen. Simulationen mit Informationstechnologien sind besser bekannt als Computersimulationen. Dazu zählen z.B. Fahrsimulatoren, Flugsimulatoren usw.
+Es gibt verschiedene Gründe eine Simulationen zu entwickeln. Oft wären Test am realen System zu teuer oder ethisch nicht vertretbar. Es kann aber auch sein, dass das reale System noch gar nicht existiert (z.B. Strömungsmodelle bei einem neuen Flugzeug) oder zu komplex oder noch zu unverstanden ist (z.B. Urknall) um es an einem realen System zu testen.
 
 ### Vor- und Nachteile einer Simulation
 Vorteile einer Simulation sind hauptsächlich die oben genannten Gründe ([Grundsätzliches zu einem Simulator](#Grundsätzliches%20zu%20einem%20Simulator)). Für den PIC-Simulator sind nur zwei Gründe wirklich relevant: Aufwand und Kosten. Durch eine Simulation werden immer gleiche Bedingungen erzeugt. Dadurch lässt sich das Programmieren mit einem PIC einfacher lernen. Denn es wird keiner Hardware außer einem Computer vorausgesetzt. Es gibt keine Hardwarefehler und der ausgeführte Programmcode lässt sich einfacher überwachen. \
@@ -184,11 +184,9 @@ Die Designentscheidung Dart und Flutter zu verwenden war richtig. So konnten die
 
 ## Literatur
 - Quellcode: [Github](https://github.com/jdk-21/picsim)
-- Dokumentation: [Wiki](https://github.com/jdk-21/picsim/wiki)
+- Dokumentation: [Wiki](https://github.com/jdk-21/picsim/wiki/Dokumentation)
 - Letzter Release: [Release v0.1.1](https://github.com/jdk-21/picsim/releases)
 - Flutter: [flutter.dev](https://flutter.dev)
 - Dart: [dart.dev](https://dart.dev/)
 - Dokumentation PIC16F8x: siehe Moodle oder [hier](http://ww1.microchip.com/downloads/en/DeviceDoc/30430c.pdf)
 
-[^SimulationWiki]: "Simulation" https://de.wikipedia.org/wiki/Simulation 27.04.2021
-[^SimulationGründe]: "Simulationen" https://javainformatikblog.wordpress.com/simulationen/ 27.04.2021

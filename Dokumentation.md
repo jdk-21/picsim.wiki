@@ -1,4 +1,10 @@
 # Dokumentation PicSim
+In dieser Dokumentation werden zunächst [Hinweise zur Verwendung des Simulators](#Hinweise%20zur%20Verwendung%20des%20Simulators) gegeben, danach werden Simulatoren im [Allgemeinen](#Allgemein) vorgestellt und schließlich geht es um die [Besonderheiten und Funktionen](#Realisierung) dieses PIC-Simulators.
+
+## Hinweise zur Verwendung des Simulators
+- Der Simulator unterstützt nur LST-Dateien in UTF-8 Format.
+- LST-Dateien müssen richtig formatiert sein. Der Simulator setzt dies voraus.
+- Offiziell läuft der PicSim sowohl auf Windows als auch Android. Die Apk- und Exe-Datei befinden sich im Release-Tab des Repositories. Tatsächlich ließe sich der Simulator auch auf macOS, Linux und iOS kompilieren lassen. Mit diesem Hintegedanken wurde der Simulator entwickelt. Dies wurde aber bisher noch nicht getestet.
 
 ## Allgemein
 
@@ -76,6 +82,7 @@ Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden 
 
 ### Interrupts
 Bisher wurde nur das Timer-Interrupt in den Simulator implementiert. Die Basis ist aber für alle fehlenden Interrupts gegeben. Bei jedem Befehl den der Simulator ausführt wird immer auch überprüft, ob ein Intterupt im Interrupt-Register ausgelöst wurde. Falls dieser Fall eintritt, springt der Simulator an die vordefinierte Stelle (Stelle: 4) im Programmcode. Von dort aus wird dann die ISR ausgeführt. 
+
 ```Dart
 bool interrupt() {
  if (storage.value[11][0] == "1" && storage.value[11][2] == "1" &&
@@ -93,9 +100,8 @@ return false;
 
 } 
 ```
-Beim Interrupt wird ein Sprung ausgeführt. Dafür wird der Programcounter auf 4 gesetzt. Denn dort startet die Intterupt Service Routine. Bevor der Sprung ausgeführt wird, muss zuerst überprüft werden, ob überhaupt ein Interrupt ausgelöst werden soll. Dies geschieht in der if-Abfrage. Dafür wird geschaut, ob im Interrupt-Register (Index: 11) die Bits für ein Timer-Interrupt (GIE, T01E, T01F) gesetzt sind. 
 
-### Funktion des TRIS-Registers
+Beim Interrupt wird ein Sprung ausgeführt. Dafür wird der Programcounter auf 4 gesetzt. Denn dort startet die Intterupt Service Routine. Bevor der Sprung ausgeführt wird, muss zuerst überprüft werden, ob überhaupt ein Interrupt ausgelöst werden soll. Dies geschieht in der if-Abfrage. Dafür wird geschaut, ob im Interrupt-Register (Index: 11) die Bits für ein Timer-Interrupt (GIE, T01E, T01F) gesetzt sind. 
 
 ## Zusammenfassung
 Der Simulator beherrscht die meisten Befehle und Funktionen die ein echter PIC beherrscht. Und die dazugehörige Benutzeroberfläche ermöglicht eine einfache Bedienung für das Debugging und das Ausführen von Programmen. Natürlich fehlen noch einige Funktionen, wie z.B. der Watchdog, die restlichen Funktionen des TRIS-Registers und die restlichen Interrupts. Diese könnten mit geringem Aufwand jeweils hinzugefügt werden. Beispielsweise existiert schon das Grundgerüst für Interrupts, da der Timer0-Interrupt schon implementiert ist. So ist das auch mit dem Watchdog und dem Prescaler. Die Prescaler-Funktion hierfür existiert bereits und kann dafür wiederverwendet werden. 

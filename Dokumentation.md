@@ -75,6 +75,25 @@ Da die Programmiersprache für den PIC-Simulator frei wählbar war, entschieden 
 ### Realisierung der Flags und wie sie funktionieren
 
 ### Interrupts
+Bisher wurde nur das Timer-Interrupt in den Simulator implementiert. Die Basis ist aber für alle fehlenden Interrupts gegeben. Bei jedem Befehl den der Simulator ausführt wird immer auch überprüft, ob ein Intterupt im Interrupt-Register ausgelöst wurde. Falls dieser Fall eintritt, springt der Simulator an die vordefinierte Stelle (Stelle: 4) im Programmcode. Von dort aus wird dann die ISR ausgeführt. 
+```Dart
+bool interrupt() {
+ if (storage.value[11][0] == "1" && storage.value[11][2] == "1" &&
+ storage.value[11][5] == "1") {
+ 	recognizer.call(int.parse(storage.value[10] + storage.value[2], radix: 2), "00000000000100");
+
+ 	// set ISR-address
+ 	storage.value[10] = "00000000";
+ 	storage.value[2] = "00000100";
+
+ 	return true;
+ }
+
+return false;
+
+} 
+```
+Beim Interrupt wird ein Sprung ausgeführt. Dafür wird der Programcounter auf 4 gesetzt. Denn dort startet die Intterupt Service Routine. Bevor der Sprung ausgeführt wird, muss zuerst überprüft werden, ob überhaupt ein Interrupt ausgelöst werden soll. Dies geschieht in der if-Abfrage. Dafür wird geschaut, ob im Interrupt-Register (Index: 11) die Bits für ein Timer-Interrupt (GIE, T01E, T01F) gesetzt sind. 
 
 ### Funktion des TRIS-Registers
 
